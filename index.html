@@ -98,7 +98,7 @@ img,video{display:block;max-width:100%}
 .wk:hover .go{border-color:var(--yarn);color:#fff}
 .wk .feed{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:var(--paper)}
 .feed img{min-height:0;transition:opacity .25s}.wk:hover .feed img:not(:nth-child(5)){opacity:.72}
-.wk .me{background:var(--yarn)}.wk .me img{object-fit:contain;mix-blend-mode:multiply;filter:brightness(1.07);padding-top:4%}
+.wk .me{aspect-ratio:3/4}
 .wk .fluff img{position:relative;top:4.2%}
 .wk .fluff{border-radius:0;background:none;-webkit-mask:var(--fl) center/100% 100% no-repeat;mask:var(--fl) center/100% 100% no-repeat}
 .wk:not(:has(.p2)) .tx{align-self:center}
@@ -127,7 +127,7 @@ img,video{display:block;max-width:100%}
 .hi p{margin:22px 0 26px;font-size:17px}
 .hi .mail{border:1.5px solid var(--ink);border-radius:99px;padding:12px 26px;font-size:clamp(15px,1.4vw,19px);transition:.2s}
 .hi .mail:hover{background:var(--ink);color:var(--paper)}
-.hi img{width:100%;height:min(82svh,760px);object-fit:cover;object-position:50% 12%}
+.hi img{width:100%;height:min(82svh,760px);object-fit:cover;object-position:50% 78%}
 .cr{padding:34px var(--gut) calc(env(safe-area-inset-bottom,0px) + 34px);font-size:13px;line-height:1.6;color:var(--soft)}
 
 /* ---------- 안쪽 페이지 ---------- */
@@ -439,7 +439,7 @@ const HERO=['one','connected','designer'];
 /* 첫 화면 대표 이미지. hand = 실이 시작되는 손 위치(가로, 세로 비율 0~1) */
 const COVER={src:'ai/WOMEN/5',hand:[.343,.672]};
 /* 맨 아래 연락처 이미지 */
-const BYE='ai/WOMEN/17';
+const BYE='resume/2.jpeg';
 /* {이미지 경로} 자리에 작은 사진이 들어가요 */
 const SAY='옷을 만들던 손으로 {detail/workwear/detail/01/S_0} 브랜드의 화면을 만듭니다. 실루엣과 소재, 핏을 이해하는 눈으로 배너와 {banner/series/01} 상세페이지, {detail/snow/detail/02/S_0} 피드와 {instagram/03} AI 이미지까지 {ai/WOMEN/12} 하나로 잇습니다.';
 /* AI 이미지 아래로 흐르는 룩북 띠 (WOMEN 컷만) */
@@ -452,7 +452,7 @@ const WORKS=[
   {id:'ai',t:'AI image',label:'AI 이미지',k:'AI로 만든 착장 컷과 시즌 이미지.',ic:'star',p:['index/2','ai/26FW/05'],strip:1,fl:1},
   {id:'video',t:'AI video',label:'AI 영상',k:'AI로 만든 룩북 영상. 룩의 분위기와 움직임을 짧은 세로 영상에 담았습니다.',ic:'film',vids:['ai-video/02']},
   {id:'detail',t:'Detail',label:'썸네일과 상세페이지',k:'캐주얼부터 스노우, 워크웨어, 스포츠까지 카테고리별 썸네일과 상세, 원본과 보정본.',ic:'hoodie',p:['detail/men/detail/01/S_0']},
-  {id:'resume',t:'Resume',label:'이력서',k:'패션디자인에서 이커머스 디자인으로 이어진 경험과 사용하는 툴.',ic:'needle',p:['index/5'],me:1}
+  {id:'resume',t:'Resume',label:'이력서',k:'패션디자인에서 이커머스 디자인으로 이어진 경험과 사용하는 툴.',ic:'needle',p:['resume/3.jpg'],me:1}
 ];
 /* [프로젝트, 들어갈 페이지, 대표 이미지(또는 영상)] */
 const PJ=[['renewal','banner','banner/project/2_mo.mp4'],['fit','banner','banner/project/3_mo.mp4'],['bguide','banner','banner/project/menual2.jpg'],['insta','insta','instagram/project/1_a.jpg'],['iguide','insta','instagram/project/menual3.jpg']];
@@ -460,7 +460,7 @@ const PJ=[['renewal','banner','banner/project/2_mo.mp4'],['fit','banner','banner
 const VNOTE=`<div class="vnote"><dl><div><dt>Cafe day outfit</dt><dd>그레이 니트와 핀스트라이프 스커트에 골드 네크리스를 더한 카페 룩. 걸어 들어와 뒤돌고, 디테일로 다가가는 흐름으로 룩의 앞뒤와 소재를 보여줍니다.</dd></div><div><dt>Yellow wall</dt><dd>라벤더 터틀넥과 브라운 재킷의 스트리트 룩. 거리 전경에서 걸음, 표정 클로즈업으로 이어지며 룩의 분위기를 담았습니다.</dd></div></dl><p>영상 속 모델과 의상, 공간까지 모두 AI로 생성했습니다.</p></div>`;
 const S=id=>WORKS.find(s=>s.id===id);
 const dd=k=>`<svg class="ink" viewBox="0 0 122 122" aria-hidden="true">${DOODLE[k]}</svg>`;
-const pic=p=>`<img src="images/${p}.jpg" alt="" loading="lazy" decoding="async">`;
+const pic=p=>`<img src="images/${/\.\w+$/.test(p)?p:p+'.jpg'}" alt="" loading="lazy" decoding="async">`;
 const head=id=>{const s=S(id);return `<header class="sub-h"><div><h1>${s.t}</h1><p>${s.label}</p></div>${dd(s.ic)}</header>`};
 const next=id=>{const n=WORKS[(WORKS.findIndex(x=>x.id===id)+1)%WORKS.length];return `<button class="nx" onclick="go('${n.id}')"><span>다음 작업</span><i>${n.t}</i></button>`};
 const workHTML=(w,i)=>{
