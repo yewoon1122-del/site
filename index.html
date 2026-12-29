@@ -66,8 +66,8 @@ img,video{display:block;max-width:100%}
 .hs>.lz{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 
 /* 소개 : 어두운 판 + 사진 */
-.intro{display:grid;grid-template-columns:7fr 5fr;grid-auto-rows:min(86svh,820px);gap:12px;padding:0 12px}
-.intro>div{background:var(--deep);color:var(--ink);border-radius:18px;padding:clamp(26px,4vw,60px);display:flex;flex-direction:column;justify-content:space-between;gap:60px}
+.intro{display:grid;grid-template-columns:7fr 5fr;grid-auto-rows:minmax(min(86svh,820px),auto);gap:12px;padding:0 12px}
+.intro>div{background:var(--deep);color:var(--ink);border-radius:18px;padding:clamp(26px,4vw,60px);display:flex;flex-direction:column;justify-content:space-between;gap:28px}
 .say{font:400 clamp(25px,3vw,46px)/1.42 var(--batang);letter-spacing:-.03em;line-height:1.55}
 .say .th{display:inline-block;width:2em;height:1.24em;vertical-align:-.27em;border-radius:.4em;overflow:hidden;margin:0 .06em}.say .th img{width:100%;height:100%;object-fit:cover;object-position:50% 24%}.say .th:nth-of-type(n+12) img{object-position:50% 40%}
 .say span{opacity:.22;transition:opacity .35s}.say span.on{opacity:1}
@@ -75,7 +75,7 @@ img,video{display:block;max-width:100%}
 .intro .ft svg{width:clamp(80px,9vw,130px);fill:var(--ink)}
 .intro .ft button{border:1px solid currentColor;border-radius:99px;padding:9px 22px}
 .intro .ft button:hover{background:var(--ink);color:var(--deep)}
-.intro>img{width:100%;height:100%;min-height:0;object-fit:cover;border-radius:18px;background:var(--card)}
+.intro>img{width:100%;height:0;min-height:100%;object-fit:cover;object-position:50% 0;border-radius:18px;background:var(--card)}
 
 /* 작업 목록 : 리드줄로 이어진 다섯 개 */
 .works{position:relative;padding:clamp(90px,13vw,190px) var(--gut) 60px}
@@ -252,7 +252,7 @@ button.card img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}button.card:ho
 @media(max-width:800px){
   .who{top:calc(env(safe-area-inset-top,0px) + 82px)}.mb{display:inline}
   .hs h1{font-size:min(23vw,12.6svh);bottom:9.5svh}.hs .sub{bottom:3svh}
-  .intro{grid-template-columns:1fr;grid-auto-rows:auto}.intro>div{min-height:72svh}.intro>img{aspect-ratio:4/5}
+  .intro{grid-template-columns:1fr;grid-auto-rows:auto}.intro>div{min-height:72svh}.intro>img{height:auto;min-height:0;aspect-ratio:4/5}
   .wk,.wk.r{column-gap:12px;row-gap:22px}
   .wk .p1{grid-column:1/11}.wk.r .p1{grid-column:3/13}
   .wk .tx,.wk.r .tx{grid-column:1/13;grid-row:2;padding:0}
