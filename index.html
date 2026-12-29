@@ -57,7 +57,7 @@ img,video{display:block;max-width:100%}
 .who{position:absolute;left:var(--gut);top:clamp(84px,13svh,130px);line-height:1.6;z-index:2}
 .who b{display:block;color:var(--ink);font-weight:500}
 .cover{position:absolute;inset:0;overflow:hidden;background:var(--card)}
-.cover video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 52%}
+.cover video{display:block;width:100%;height:100%;object-fit:cover}
 .cover:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(24,20,14,.5),transparent 30%,transparent 55%,rgba(20,18,24,.42))}
 .hs h1{position:absolute;left:var(--gut);bottom:13svh;font:400 min(14.6vw,23svh)/.84 var(--serif);letter-spacing:-.035em;z-index:2}
 .hs h1 .ln{display:block;white-space:nowrap}
@@ -253,7 +253,7 @@ button.card img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}button.card:ho
 @media(max-width:800px){
   .who{top:calc(env(safe-area-inset-top,0px) + 82px)}.mb{display:inline}
   .hs h1{font-size:min(23vw,12.6svh);bottom:9.5svh}.hs .sub{bottom:3svh}
-  .intro{grid-template-columns:1fr;grid-auto-rows:auto}.intro>div{min-height:48svh}.intro>.pm{min-height:0}.cover video{object-position:50% 64%}
+  .intro{grid-template-columns:1fr;grid-auto-rows:auto}.intro>div{min-height:48svh}.intro>.pm{min-height:0}
   .wk,.wk.r{column-gap:12px;row-gap:22px}
   .wk .p1{grid-column:1/11}.wk.r .p1{grid-column:3/13}
   .wk .tx,.wk.r .tx{grid-column:1/13;grid-row:2;padding:0}
@@ -439,6 +439,8 @@ const DOODLE={"hoodie": "<path d=\"M34.5 30.3L36.0 29.3L37.5 27.5L39.1 25.3L40.8
 const HERO=['one','connected','designer'];
 /* 첫 화면 대표 영상 (hero.mp4) 과 재생 전에 보이는 첫 장면 (hero.jpg) */
 const COVER='ai-video/hero';
+/* 장면별로 화면 가운데 둘 높이 [시작 초, 세로 위치 0(맨 위)~1(맨 아래)] : 영상을 바꾸면 여기도 맞춰주세요 */
+const SCENES=[[0,.69],[1.5,.585],[4,.45],[6.417,.42]];
 /* 맨 아래 연락처 이미지 */
 const BYE='resume/2.jpeg';
 /* {이미지 경로} 자리에 작은 사진이 들어가요 */
@@ -524,6 +526,14 @@ function draw(svg,t){
 function initHome(){
   const hero=$('.hero'),hs=$('.hs'),h1=$('.hs h1'),L=[...h1.querySelectorAll('i')],cov=$('.cover'),sub=$('.hs .sub'),lp=$('.hs .lz'),wks=$('.works'),wp=$('.works .lz'),say=$('.say'),strip=$('.strip'),W=[...say.children];
   let vw=0,vh=0,from=null,end=null,mids=[],pile=[],drop=still?1:0,t0=0;
+  /* 영상 : 지금 장면의 인물이 박스 안에 오도록 보이는 부분을 옮김 */
+  const cv=cov.querySelector('video');let box=[1,1],mt=-1,ed=0;
+  function aim(now){
+    const t=(mt>=0&&!cv.paused?mt+Math.max(0,now-ed)/1000:cv.currentTime)%(cv.duration||1e9),c=SCENES.reduce((a,s)=>t>=s[0]-.004?s[1]:a,SCENES[0][1]),f=box[0]/box[1]*16/9;   /* f>1 이면 위아래가 잘림 */
+    const v=1/f,p=f>1?clamp((c-v/2)/(1-v)):.5,q=`50% ${(p*100).toFixed(1)}%`;if(cv._q!==q){cv._q=q;cv.style.objectPosition=q}
+  }
+  if(cv.requestVideoFrameCallback){const vf=(n,m)=>{mt=m.mediaTime;ed=m.expectedDisplayTime;if(frame===tick)cv.requestVideoFrameCallback(vf)};cv.requestVideoFrameCallback(vf);cv.addEventListener('seeking',()=>mt=-1)}
+  const loop=n=>{if(frame!==tick)return;if(scrollY<hero.offsetHeight)aim(n);requestAnimationFrame(loop)};
   function measure(){
     vw=hs.clientWidth;vh=hs.clientHeight;const mo=vw<=800;
     L.forEach(e=>e.style.transform='');
@@ -534,7 +544,7 @@ function initHome(){
       x=g+((i*7)%n+.5)/n*(vw-2*g),mid=1-Math.abs(x/vw-.5)*1.5,y=vh-r.height*.42-q(12.9)*vh*.05-mid*vh*.11*q(78.2);
       return {x:x-(r.left-o.left+r.width/2),y:y-(r.top-o.top+r.height/2),a:(q(39.4)-.5)*120}});
     /* 사진이 마지막에 자리 잡는 위치 [왼쪽, 위, 너비, 높이] */
-    const nh=mo?$('.nav').offsetHeight:0;const sw=Math.min(vw,vh*.95);from=mo?[0,nh,vw,vh-nh]:[(vw-sw)/2,0,sw,vh];
+    const nh=mo?$('.nav').offsetHeight:0;from=[0,nh,vw,vh-nh];
     end=mo?[12,nh,vw-24,vh*.5]:(w=>[vw-12-w,12,w,vh-24])(Math.min(vw*.46,(vh-24)*.8));
     /* 실 : 영상 옆 → 제목을 한 바퀴 감싸고 → 다음 화면 */
     const [x,y,w,h]=end,ht=h1.offsetTop,hb=ht+h1.offsetHeight,g=x-vw*.018;
@@ -552,7 +562,7 @@ function initHome(){
     if(!end)return;
     /* 사진 : 화면 가득 → 큰 판 */
     const z=ease(clamp(sp*1.2)),R=from.map((v,i)=>v+(end[i]-v)*z);
-    cov.style.cssText=`left:${R[0]}px;top:${R[1]}px;width:${R[2]}px;height:${R[3]}px;border-radius:${18*z}px`;
+    cov.style.cssText=`left:${R[0]}px;top:${R[1]}px;width:${R[2]}px;height:${R[3]}px;border-radius:${18*z}px`;box=[R[2],R[3]];aim(performance.now());
     /* 글자 : 사진 위에서는 흰색, 종이 위에서는 먹색 */
     L.forEach((e,i)=>{const q=pile[i];if(!q)return;const k=1-ease(clamp((sp-(i/n)*.3)/.7)),f=1-ease(clamp(drop*1.5-(i*5%n)/n*.5)),cx=mids[i][0]+q.x*k,cy=mids[i][1]+q.y*k;
       e.style.transform=`translate(${q.x*k}px,${q.y*k-f*innerHeight}px) rotate(${q.a*k+f*90}deg)`;
@@ -566,7 +576,7 @@ function initHome(){
     $('.nav').classList.toggle('bg',vw<=800||hero.getBoundingClientRect().bottom<innerHeight-6);
   }
   const fall=t=>{if(frame!==tick)return;t0=t0||t;drop=clamp((t-t0)/1300);tick();if(drop<1)requestAnimationFrame(fall)};
-  frame=tick;measure();if(!still)requestAnimationFrame(fall);
+  frame=tick;measure();if(!still)requestAnimationFrame(fall);requestAnimationFrame(loop);
   if(document.fonts)document.fonts.ready.then(()=>{if(frame===tick)measure()});
   let rz;const ro=new ResizeObserver(()=>{if(frame!==tick){ro.disconnect();return}clearTimeout(rz);rz=setTimeout(()=>{if(frame===tick)measure()},120)});ro.observe(wks);ro.observe(hs);
 }
