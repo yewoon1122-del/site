@@ -242,9 +242,23 @@ button.card img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}button.card:ho
 .lb.v{padding:0 0 80px}.lb.v:before{content:none}.lb.v .in{max-width:none}
 .lb.v .in>video{height:100vh;height:100svh;max-height:none;border-radius:0}
 .lb.v .vnote,.lb.v .lbn{padding-inline:24px}.lb.v .vnote{max-width:508px;margin-top:36px}
-@media(max-width:800px){.lb.v .in>video{width:100%;height:var(--vh,100svh);object-fit:cover}
-/* 아이폰 재생 버튼들이 위쪽 양 끝에 나와서 닫기는 가운데 */
-.lb.v .x{right:auto;left:50%;translate:-50% 0}}
+@media(max-width:800px){.lb.v .in>video{width:100%;height:var(--vh,100svh);object-fit:cover}}
+/* 휴대폰 : 재생 중에는 닫기 숨김, 한 번 누르면 나타남 */
+.lb.vm .x,.vc{opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.lb.vm.ui .x,.ui .vc{opacity:1;visibility:visible}
+.lb .in{position:relative}
+.vc{position:absolute;inset:0 0 auto;height:var(--vh,100svh);color:#fff;background:rgba(0,0,0,.42);pointer-events:none}
+.vc button,.vc input{pointer-events:auto}
+.vc button{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;border:0;background:none;color:inherit}
+.vc .vp{position:absolute;left:50%;top:50%;width:88px;height:88px;translate:-50% -50%}.vc .vp svg{width:56px;height:56px}
+.vb{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:10px;padding:0 6px 8px 18px;font-size:13px;font-variant-numeric:tabular-nums}
+.vc svg{width:24px;height:24px;fill:currentColor}.vc .w,.vc .n{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.vc .a,.vc .n,.pz .vc .b,.mu .vc .w{display:none}.pz .vc .a,.mu .vc .n{display:inline}
+.vc input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:44px;margin:0;background:none}
+.vc input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(currentColor,currentColor) 0/var(--p,0%) 100% no-repeat rgba(255,255,255,.35)}
+.vc input::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(currentColor,currentColor) 0/var(--p,0%) 100% no-repeat rgba(255,255,255,.35)}
+.vc input::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5px;border-radius:50%;background:#fff}
+.vc input::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#fff}
 .lbd{margin-top:24px}.lbd b{font:400 26px/1.35 var(--batang);letter-spacing:-.03em}.lbd p{color:var(--soft);margin-top:8px}
 .lbn{padding:34px 0 0}
 .pd-swrap{position:relative;border-radius:10px;overflow:hidden;background:var(--card)}
@@ -317,11 +331,11 @@ const capKey=s=>String(s||'').split('#')[0].split('?')[0].replace(/^.*?images\//
 const INLINE_CAP=/^(ai|instagram|banner)\//;   // 하단 설명을 보여줄 섹션
 function capHTML(src){const k=capKey(src);if(!INLINE_CAP.test(k))return '';const c=CAP[k];return c&&(c.title||c.desc)?`<div class="lbd">${c.title?`<b>${esc(c.title)}</b>`:''}${c.desc?`<p>${esc(c.desc)}</p>`:''}</div>`:''}
 function lb(src,l,html){const ic=capHTML(src);$('#lbin').innerHTML=HTML((html||(src?`<img src="${src}" alt="${l||''}" onerror="${ERR}">`:`<div class="ph">${l||'IMAGE'}</div>`))+ic+`<p class="cr lbn">${NOTICE}</p>`);$('#lb').classList.add('on');$('#lb').scrollTop=0;document.body.style.overflow='hidden';if(!lbOn){lbOn=true;try{history.pushState({lb:1},'')}catch(e){}}}
-function hideLb(){$('#lb').classList.remove('on','v');document.body.style.overflow='';lbOn=false}
+function hideLb(){const v=$('#lbin video');if(v)v.pause();$('#lb').classList.remove('on','v','vm','ui','pz','mu');document.body.style.overflow='';lbOn=false}
 let lbBack=false;
 function closeLb(){if(lbBack)return;if(lbOn&&history.state&&history.state.lb){lbBack=true;history.back()}else hideLb()}
 /* 크게 보기 : 이미지·영상 바깥을 누르면 닫힘 (이미지를 밀다가 바깥에서 뗀 경우, 글자를 드래그한 경우는 제외) */
-{const KEEP='img,video,button,a,.pd-swrap',box=$('#lb');let from=null;
+{const KEEP='img,video,button,a,.pd-swrap,.vc',box=$('#lb');let from=null;
 box.addEventListener('pointerdown',e=>from=e.target);
 box.addEventListener('click',e=>{if(e.target.closest(KEEP)||(from&&from.closest(KEEP))||String(getSelection()))return;closeLb()})}
 window.addEventListener('popstate',()=>{lbBack=false;if(lbOn)hideLb()});
@@ -414,7 +428,7 @@ const VEXT=['mp4','webm','mov'];
 const vcand=b=>b.split('|').flatMap(x=>VEXT.map(e=>I(x)+'.'+e));
 function vnx(v){const c=v.dataset.c.split(','),k=+v.dataset.k+1;if(k<c.length){v.dataset.k=k;v.src=R(c[k]);v.load()}else{const r=v.closest('.dc');if(r)r.remove()}}
 const vtag=(b,attr,frag)=>{const c=vcand(b);return `<video src="${c[0]}${frag||''}" data-c="${c.join(',')}" data-k="0" ${attr} onerror="vnx(this)"></video>`};
-window.OPENV=el=>{const v=el.querySelector('video');if(!v)return;const u=v.dataset.c.split(',')[v.dataset.k];lb(u,' ',`<video src="${u}" controls autoplay playsinline ></video>`+vnote(u));const b=$('#lb');b.style.setProperty('--vh',innerHeight+'px');b.classList.add('v')};
+window.OPENV=el=>{const v=el.querySelector('video');if(!v)return;const u=v.dataset.c.split(',')[v.dataset.k],m=matchMedia('(max-width:800px)').matches;lb(u,' ',`<video src="${u}" ${m?'':'controls'} autoplay playsinline></video>`+(m?VCTL:'')+vnote(u));const b=$('#lb');b.style.setProperty('--vh',innerHeight+'px');b.classList.add('v');vctl()};
 const videoGrid=(dir,max)=>`<div class="grid vgrid">${(max.map?max:Array.from({length:max},(_,i)=>i+1)).map(n=>`<button class="card dc vid" style="aspect-ratio:${VIDEO_RATIO}" onclick="OPENV(this)">${vtag(dir+'/'+n2(n)+'|'+dir+'/'+n,'preload="metadata" muted playsinline',VTHUMB[n2(n)]?'':'#t=0.1').replace('<video ',VTHUMB[n2(n)]?`<video poster="images/${VTHUMB[n2(n)]}" `:'<video ')}<span class="play"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l11-6.5z"/></svg></span></button>`).join('')}</div>`;
 const loopVid=b=>vtag(b,'autoplay muted loop playsinline preload="auto"');
 const DESC={
@@ -487,6 +501,27 @@ const VTHUMB={'01':'ai-video/01.jpg','02':'ai-video/02.jpg','03':'ai-video/03.jp
 /* AI video 목록 순서 (숫자 = 파일 번호) */
 const VORDER=[4,2,1,3];
 const VAI='영상 속 모델과 의상, 공간까지 모두 AI로 생성했습니다.';
+/* 휴대폰 영상 : 재생 중에는 영상만, 한 번 누르면 닫기와 재생 버튼이 나왔다가 3초 뒤 사라짐 */
+const VCTL=`<div class="vc"><button type="button" class="vp" aria-label="재생, 일시정지"><svg viewBox="0 0 24 24"><path class="a" d="M8 5v14l11-7z"/><path class="b" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><div class="vb"><span class="t1">00:00</span><input type="range" min="0" max="1000" value="0" aria-label="재생 위치"><span class="t2">00:00</span><button type="button" class="vs" aria-label="소리 켜기, 끄기"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="w" d="M15 9a4.2 4.2 0 0 1 0 6M17.5 6.5a7.8 7.8 0 0 1 0 11"/><path class="n" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button></div></div>`;
+let vtm=0;
+const vctl=()=>{const b=$('#lb'),v=$('#lbin video'),c=$('#lbin .vc');if(!c)return;
+  const r=c.querySelector('input'),mm=s=>{s=Math.max(0,Math.floor(s||0));return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+  let begun=false;clearTimeout(vtm);b.classList.add('vm');
+  const live=()=>v.isConnected&&b.classList.contains('vm');
+  const hide=()=>{clearTimeout(vtm);if(live()&&!v.paused)b.classList.remove('ui')};
+  const show=()=>{clearTimeout(vtm);if(!live())return;b.classList.add('ui');if(!v.paused)vtm=setTimeout(hide,3000)};
+  const st=()=>{if(!live())return;b.classList.toggle('pz',v.paused);b.classList.toggle('mu',v.muted)};
+  const bar=()=>{const d=v.duration||0;r.value=d?v.currentTime/d*1000:0;r.style.setProperty('--p',r.value/10+'%');c.querySelector('.t1').textContent=mm(v.currentTime);c.querySelector('.t2').textContent='-'+mm(d-v.currentTime)};
+  v.addEventListener('play',()=>{const f=begun;begun=true;st();if(f)show()});
+  v.addEventListener('pause',()=>{if(!v.seeking||v.ended){st();show()}});
+  v.addEventListener('volumechange',st);v.addEventListener('timeupdate',bar);v.addEventListener('loadedmetadata',bar);
+  v.onclick=()=>b.classList.contains('ui')&&!v.paused?hide():show();
+  c.querySelector('.vp').onclick=()=>{v.paused?v.play().catch(()=>{}):v.pause()};
+  c.querySelector('.vs').onclick=()=>{v.muted=!v.muted;show()};
+  r.oninput=()=>{if(v.duration){v.currentTime=r.value/1000*v.duration;bar()}show()};
+  /* 자동 재생이 막힌 경우에는 버튼을 바로 보여줌 */
+  setTimeout(()=>{if(live()&&v.paused&&!begun){st();show()}},900)};
+{let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;$('#lb').style.setProperty('--vh',innerHeight+'px')}})}
 const vnote=u=>{const m=u.match(/ai-video\/(\d+)/),n=m&&VNOTE[m[1]];return n?`<div class="vnote"><h3>${n[0]}</h3><p>${n[1]}</p></div>`:''};
 const S=id=>WORKS.find(s=>s.id===id);
 const dd=k=>`<svg class="ink" viewBox="0 0 122 122" aria-hidden="true">${DOODLE[k]}</svg>`;
