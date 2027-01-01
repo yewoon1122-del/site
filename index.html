@@ -200,7 +200,9 @@ button.card img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}button.card:ho
 .tabs{width:max-content;max-width:100%;margin-inline:auto}
 .in-p .grid{--n:2;display:flex;flex-wrap:wrap;justify-content:center}
 .in-p .grid>*{flex:none;width:calc((100% - (var(--n) - 1)*14px)/var(--n) - .02px)}
-.in-p .narrow,.in-p .vgrid{max-width:1080px;margin-inline:auto}.in-p .vgrid{--n:2;max-width:760px}.vgrid .vid{aspect-ratio:9/16!important}
+.in-p .narrow,.in-p .vgrid{max-width:1080px;margin-inline:auto}.in-p .vgrid{--n:2;max-width:760px}
+@media(min-width:801px){.in-p .vgrid{max-width:796px;gap:50px}.in-p .vgrid>*{width:calc((100% - 50px)/2 - .02px)}}
+.vgrid .vid{aspect-ratio:9/16!important}
 .in-p+.cr{text-align:center}
 .blk{display:flex;flex-direction:column;align-items:center}
 .blk .db{max-width:640px;margin-top:26px}.blk .wcap{margin-top:14px}
@@ -236,6 +238,13 @@ button.card img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}button.card:ho
 .lb .in>video{width:auto;max-width:100%;max-height:74vh;max-height:74svh;margin:0 auto}
 /* 닫기 버튼이 내용을 가리지 않게 윗줄을 비워 둠 */
 .lb:before{content:"";position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top,0px) + 66px);background:var(--paper);z-index:40}
+/* 영상 크게 보기 : 화면 높이를 꽉 채우고, 스크롤하면 설명 */
+.lb.v{padding:0 0 80px}.lb.v:before{content:none}.lb.v .in{max-width:none}
+.lb.v .in>video{height:100vh;height:100svh;max-height:none;border-radius:0}
+.lb.v .vnote,.lb.v .lbn{padding-inline:24px}.lb.v .vnote{max-width:508px;margin-top:36px}
+@media(max-width:800px){.lb.v .in>video{width:100%;height:var(--vh,100svh);object-fit:cover}
+/* 아이폰 재생 버튼들이 위쪽 양 끝에 나와서 닫기는 가운데 */
+.lb.v .x{right:auto;left:50%;translate:-50% 0}}
 .lbd{margin-top:24px}.lbd b{font:400 26px/1.35 var(--batang);letter-spacing:-.03em}.lbd p{color:var(--soft);margin-top:8px}
 .lbn{padding:34px 0 0}
 .pd-swrap{position:relative;border-radius:10px;overflow:hidden;background:var(--card)}
@@ -307,8 +316,8 @@ const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
 const capKey=s=>String(s||'').split('#')[0].split('?')[0].replace(/^.*?images\//,'').replace(/\.(jpe?g|png|gif|webp|mp4|webm|mov)$/i,'').replace(/_detail$/,'');
 const INLINE_CAP=/^(ai|instagram|banner)\//;   // 하단 설명을 보여줄 섹션
 function capHTML(src){const k=capKey(src);if(!INLINE_CAP.test(k))return '';const c=CAP[k];return c&&(c.title||c.desc)?`<div class="lbd">${c.title?`<b>${esc(c.title)}</b>`:''}${c.desc?`<p>${esc(c.desc)}</p>`:''}</div>`:''}
-function lb(src,l,html){const ic=capHTML(src);$('#lbin').innerHTML=HTML((html||(src?`<img src="${src}" alt="${l||''}" onerror="${ERR}">`:`<div class="ph">${l||'IMAGE'}</div>`))+ic+`<p class="cr lbn">${NOTICE}</p>`);$('#lb').scrollTop=0;$('#lb').classList.add('on');document.body.style.overflow='hidden';if(!lbOn){lbOn=true;try{history.pushState({lb:1},'')}catch(e){}}}
-function hideLb(){$('#lb').classList.remove('on');document.body.style.overflow='';lbOn=false}
+function lb(src,l,html){const ic=capHTML(src);$('#lbin').innerHTML=HTML((html||(src?`<img src="${src}" alt="${l||''}" onerror="${ERR}">`:`<div class="ph">${l||'IMAGE'}</div>`))+ic+`<p class="cr lbn">${NOTICE}</p>`);$('#lb').classList.add('on');$('#lb').scrollTop=0;document.body.style.overflow='hidden';if(!lbOn){lbOn=true;try{history.pushState({lb:1},'')}catch(e){}}}
+function hideLb(){$('#lb').classList.remove('on','v');document.body.style.overflow='';lbOn=false}
 let lbBack=false;
 function closeLb(){if(lbBack)return;if(lbOn&&history.state&&history.state.lb){lbBack=true;history.back()}else hideLb()}
 /* 크게 보기 : 이미지·영상 바깥을 누르면 닫힘 (이미지를 밀다가 바깥에서 뗀 경우, 글자를 드래그한 경우는 제외) */
@@ -405,7 +414,7 @@ const VEXT=['mp4','webm','mov'];
 const vcand=b=>b.split('|').flatMap(x=>VEXT.map(e=>I(x)+'.'+e));
 function vnx(v){const c=v.dataset.c.split(','),k=+v.dataset.k+1;if(k<c.length){v.dataset.k=k;v.src=R(c[k]);v.load()}else{const r=v.closest('.dc');if(r)r.remove()}}
 const vtag=(b,attr,frag)=>{const c=vcand(b);return `<video src="${c[0]}${frag||''}" data-c="${c.join(',')}" data-k="0" ${attr} onerror="vnx(this)"></video>`};
-window.OPENV=el=>{const v=el.querySelector('video');if(!v)return;const u=v.dataset.c.split(',')[v.dataset.k];lb(u,' ',`<video src="${u}" controls autoplay playsinline ></video>`+vnote(u))};
+window.OPENV=el=>{const v=el.querySelector('video');if(!v)return;const u=v.dataset.c.split(',')[v.dataset.k];lb(u,' ',`<video src="${u}" controls autoplay playsinline ></video>`+vnote(u));const b=$('#lb');b.style.setProperty('--vh',innerHeight+'px');b.classList.add('v')};
 const videoGrid=(dir,max)=>`<div class="grid vgrid">${(max.map?max:Array.from({length:max},(_,i)=>i+1)).map(n=>`<button class="card dc vid" style="aspect-ratio:${VIDEO_RATIO}" onclick="OPENV(this)">${vtag(dir+'/'+n2(n)+'|'+dir+'/'+n,'preload="metadata" muted playsinline',VTHUMB[n2(n)]?'':'#t=0.1').replace('<video ',VTHUMB[n2(n)]?`<video poster="images/${VTHUMB[n2(n)]}" `:'<video ')}<span class="play"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l11-6.5z"/></svg></span></button>`).join('')}</div>`;
 const loopVid=b=>vtag(b,'autoplay muted loop playsinline preload="auto"');
 const DESC={
@@ -474,7 +483,7 @@ const VNOTE={
   '04':['Paris métro','파리의 지하철을 따라 이어지는 여섯 가지 룩. 메트로 입구의 네이비 재킷에서 시작해 계단, 통로, 승강장, 열차 안으로 장소를 옮겨 갑니다. 전신과 클로즈업을 오가며 룩의 실루엣과 소재, 표정을 함께 담았습니다.']
 };
 /* 목록에서 재생 전에 보여줄 이미지. 안 적으면 영상 첫 장면 */
-const VTHUMB={'03':'ai-video/03.jpg','04':'ai-video/04.jpg'};
+const VTHUMB={'01':'ai-video/01.jpg','02':'ai-video/02.jpg','03':'ai-video/03.jpg','04':'ai-video/04.jpg'};
 /* AI video 목록 순서 (숫자 = 파일 번호) */
 const VORDER=[4,2,1,3];
 const VAI='영상 속 모델과 의상, 공간까지 모두 AI로 생성했습니다.';
