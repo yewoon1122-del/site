@@ -200,7 +200,7 @@ button.card img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}button.card:ho
 .tabs{width:max-content;max-width:100%;margin-inline:auto}
 .in-p .grid{--n:2;display:flex;flex-wrap:wrap;justify-content:center}
 .in-p .grid>*{flex:none;width:calc((100% - (var(--n) - 1)*14px)/var(--n) - .02px)}
-.in-p .narrow,.in-p .vgrid{max-width:1080px;margin-inline:auto}.in-p .vgrid{--n:3}.vgrid .vid{aspect-ratio:9/16!important}
+.in-p .narrow,.in-p .vgrid{max-width:1080px;margin-inline:auto}.in-p .vgrid{--n:4;max-width:1240px}.vgrid .vid{aspect-ratio:9/16!important}
 .in-p+.cr{text-align:center}
 .blk{display:flex;flex-direction:column;align-items:center}
 .blk .db{max-width:640px;margin-top:26px}.blk .wcap{margin-top:14px}
@@ -470,10 +470,11 @@ const PJ=[['renewal','banner','banner/project/2_mo.mp4'],['fit','banner','banner
 const VNOTE={
   '01':['Cafe day outfit','그레이 니트와 핀스트라이프 스커트에 골드 네크리스를 더한 카페 룩. 걸어 들어와 뒤돌고, 디테일로 다가가는 흐름으로 룩의 앞뒤와 소재를 보여줍니다.'],
   '02':['Yellow wall','라벤더 터틀넥과 브라운 재킷의 스트리트 룩. 거리 전경에서 걸음, 표정 클로즈업으로 이어지며 룩의 분위기를 담았습니다.'],
-  '03':['Vending machine','일본 골목의 자판기 앞에서 이어지는 네 가지 가을 룩. 네이비 니트와 치노 팬츠, 레더 재킷과 아이보리 팬츠, 핑크 셔츠와 스트라이프 타이, 버터 옐로우와 버건디까지, 음료를 고르고 마시는 동작을 따라 룩이 바뀝니다.']
+  '03':['Vending machine','일본 골목의 자판기 앞에서 이어지는 네 가지 가을 룩. 네이비 니트와 치노 팬츠, 레더 재킷과 아이보리 팬츠, 핑크 셔츠와 스트라이프 타이, 버터 옐로우와 버건디까지, 음료를 고르고 마시는 동작을 따라 룩이 바뀝니다.'],
+  '04':['Paris métro','파리의 지하철을 따라 이어지는 여섯 가지 룩. 메트로 입구의 네이비 재킷에서 시작해 계단, 통로, 승강장, 열차 안으로 장소를 옮겨 갑니다. 전신과 클로즈업을 오가며 룩의 실루엣과 소재, 표정을 함께 담았습니다.']
 };
 /* 목록에서 재생 전에 보여줄 이미지. 안 적으면 영상 첫 장면 */
-const VTHUMB={'03':'ai-video/03.jpg'};
+const VTHUMB={'03':'ai-video/03.jpg','04':'ai-video/04.jpg'};
 const VAI='영상 속 모델과 의상, 공간까지 모두 AI로 생성했습니다.';
 const vnote=u=>{const m=u.match(/ai-video\/(\d+)/),n=m&&VNOTE[m[1]];return n?`<div class="vnote"><h3>${n[0]}</h3><p>${n[1]}</p></div>`:''};
 const S=id=>WORKS.find(s=>s.id===id);
@@ -623,7 +624,7 @@ const V={
   insta(){return head('insta')+dynGrid('instagram',20,'ar-ig')+PROJ+`${blkOf('insta',`${wsw(['instagram/project/1_a','instagram/project/1_b'])}`,'비주얼 가이드라인 적용 후 리뉴얼 피드 (AFTER) → 기존 인스타그램 피드 (BEFORE)')}${blkOf('iguide',`${wsw(MN('instagram/project',5,'menual',2),'bd')}`)}`},
   pop(){return head('pop')+`<div class="grid narrow nat">${DATA.pop.map(o=>`<button class="card" onclick="OPENS('${o.src}','${o.label}')">${im(o.src,o.label)}</button>`).join('')}</div>`},
   ai(){return head('ai')+`<h2>WOMEN</h2>`+dynGrid('ai/WOMEN',18,'ar-th',[],true)+`<h2>26FW</h2>`+dynGrid('ai/26FW',20,'ar-th')+`<h2>26SS</h2>`+dynGrid('ai/26SS',20,'ar-th',[],true)},
-  video(){return head('video')+videoGrid('ai-video',3)+`<p class="vai">${VAI}</p>`},
+  video(){return head('video')+videoGrid('ai-video',4)+`<p class="vai">${VAI}</p>`},
   resume(){const Q=RES,it=(a,n)=>a.map((x,i)=>`<div class="rs-it"><div><h4>${x[0]}</h4>${Array.isArray(x[1])?`<ul class="rs-lv">${x[1].map(([t,p])=>`<li><span>${t}</span><i style="--p:${p}%"></i><b>${p}%</b></li>`).join('')}</ul>`:`<p>${x[1]}</p>`}${n===1&&a===RES.exp?`<div class="rs-im">${RSIM[i].map(pic).join('')}</div>`:''}</div></div>`).join('');
   return `${head('resume')}<div class="rs">
   <section class="rs-sec"><h2>About</h2><div><p class="rs-lead">${Q.about.lead}</p>${Q.about.p.map(t=>`<p class="rs-p">${t}</p>`).join('')}</div></section>
